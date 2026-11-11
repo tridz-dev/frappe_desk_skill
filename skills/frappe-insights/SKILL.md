@@ -58,7 +58,8 @@ Exit codes: 0 ok, 1 lint/verify failure, 2 usage/parse, 3 live conflict, 4 auth/
 9. **A malformed filter link is dropped silently.** Link shape: `{<chart live name>: "`<query live name>`.`<column>`"}` (backticks). `verify` rule V05 checks every filter link (chart is on the dashboard, format, query equals the chart's query, column is in the query result) and warns on a filter with no links; a filter with no effect means a bad link.
 10. **Money questions filter `docstatus = 1`.** URY: use POS Invoice with `docstatus=1`; never filter `status = 'Paid'` (about two thirds of rows are `Consolidated`) and always filter `Sales Invoice Payment.parenttype = 'POS Invoice'` (see `references/ury-analytics.md`).
 11. **Two desk tiers** (`references/desk-integration.md`). Tier A (Frappe 16.54.0 + Insights 3.15.1, today; every v16 release): dashboard lives at `/insights/dashboards/<name>`, surfaced by a Workspace URL shortcut / Sidebar URL item / Dock URL tile; not embedded. Tier B (Frappe develop 17.0.0-dev islands + Insights develop): `Dashboard.insights_dashboard` embeds it; islands exist in no v16 release. Detect with the commands in `references/desk-integration.md` section 0.
-12. **Never make a dashboard or chart public to share financial data.** Share with named users/roles (`references/permissions.md`).
+12. **Insights enforces no table limits by default: with permissions off any Insights User can query any Site DB table.** Expose reporting views through an allowlist team and verify by read-back (`references/permissions-and-safety.md`). Never invent chart types (treemap, gauge, waterfall, marker map do not exist: `references/chart-types.md`).
+12b. **Never make a dashboard or chart public to share financial data.** Share with named users/roles (`references/permissions.md`).
 13. **Adopt, review, then prune; never both in one run.** A workbook with the same title that finsights did not create is refused (exit 3) unless `--adopt`; `--prune` deletes every query/chart/dashboard not in the spec, so with `--adopt` it would wipe someone else's content unseen. `apply --prune` is refused (exit 3) in the run that adopted by title. Order: `apply --write --adopt`, read `plan`, then `apply --write --prune`. If `apply` fails part-way it prints the lines done so far to stderr; fix the cause and re-run (idempotent).
 
 ## When something looks wrong
@@ -81,11 +82,16 @@ Exit codes: 0 ok, 1 lint/verify failure, 2 usage/parse, 3 live conflict, 4 auth/
 - `references/queries.md`: operations, expressions, row-level patterns, MariaDB quirks.
 - `references/expressions.md`: hour of day, ratio, cast, date-bucket recipes for query expressions.
 - `references/charts.md`: chart types, `config` shapes, number/trend/breakdown recipes.
+- `references/chart-types.md`: verified inventory per version, never-rendered caveats, chart types that do not exist (do not fake).
 - `references/dashboards-filters.md`: layout, items, filter links, global filters.
 - `references/api.md`: one-call build, bulk, heal, review and export API, self-heal contract, confirm tokens.
 - `references/api-shipping.md`: the HTTP API and shipping a workbook inside an app.
 - `references/desk-integration.md`: Tier A vs Tier B and the exact fdesk commands.
 - `references/permissions.md`: who can read, write, share; sharing without going public.
+- `references/permissions-and-safety.md`: raw-table exposure, allowlist teams, fail-open traps, read-back checks.
+- `references/reporting-views.md`: SQL view patterns (minor units, local-day columns, masking, forbidden columns).
+- `references/geo-and-privacy.md`: region Map, privacy-safe point maps, k-anonymity for area density.
+- `references/offline-lint-and-ci.md`: lint/compile offline with a catalog file, L20/L27, CI drift gates, golden-dataset tests.
 - `references/analytics-planning.md`: from business question to metric, grain, dimensions.
 - `references/ury-analytics.md`: URY tables, trap columns, proven queries.
 - `references/gotchas.md`: every trap with its cause and fix.
